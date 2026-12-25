@@ -1,0 +1,17 @@
+logical,errors,num_errors,expected_syndrome_s0s1,measured_syndrome_s0s1,expected_final_out,measured_final_out,expected_corrected,corrected,status,shots
+0,none,0,00,00,000,000,True,True,ok,1000
+0,d0,1,10,10,000,000,True,True,corrected,1000
+0,d1,1,11,11,000,000,True,True,corrected,1000
+0,d2,1,01,01,000,000,True,True,corrected,1000
+0,d0+d1,2,01,01,111,111,False,True,wrong_correction,1000
+0,d0+d2,2,11,11,111,111,False,True,wrong_correction,1000
+0,d1+d2,2,10,10,111,111,False,True,wrong_correction,1000
+0,d0+d1+d2,3,00,00,111,111,False,True,undetected,1000
+1,none,0,00,00,111,111,True,True,ok,1000
+1,d0,1,10,10,111,111,True,True,corrected,1000
+1,d1,1,11,11,111,111,True,True,corrected,1000
+1,d2,1,01,01,111,111,True,True,corrected,1000
+1,d0+d1,2,01,01,000,000,False,True,wrong_correction,1000
+1,d0+d2,2,11,11,000,000,False,True,wrong_correction,1000
+1,d1+d2,2,10,10,000,000,False,True,wrong_correction,1000
+1,d0+d1+d2,3,00,00,000,000,False,True,undetected,1000
