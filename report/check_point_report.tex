@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=1.75cm,bottom=1.85cm,left=2.15cm,right=2.15cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\title{\textbf{Project Checkpoint Progress Report}\\[3pt]
+\large Dynamic-Circuit Feedback for Error Detection}
+\author{ENES ELDEŞ, SAFİYYE YARIMCI, NESLİHAN ASLAN\\
+\normalsize Quantum Computing -- Project C: Quantum Error Correction}
+\date{25 December 2026}
+\begin{document}
+\begin{center}
+{\Large\bfseries Project Checkpoint Progress Report}\\[4pt]
+{\large Dynamic-Circuit Feedback for Error Detection}\\[6pt]
+ENES ELDEŞ, SAFİYYE YARIMCI, NESLİHAN ASLAN\\
+Quantum Computing -- Project C: Quantum Error Correction\\
+25 December 2026
+\end{center}
+
+
+\section{Introduction}
+
+Quantum error correction is essential for reliable quantum computation because quantum states are susceptible to environmental interactions and operational errors. The no-cloning theorem prevents direct copying of an arbitrary quantum state. Quantum error correction therefore encodes logical information across physical qubits and extracts information about errors without directly measuring the logical state.
+
+Dynamic quantum circuits combine mid-circuit measurements with conditional quantum operations, allowing a measured syndrome to determine a correction before execution ends. Our aim was to implement and evaluate a three-qubit bit-flip code in a simulator. We implemented the circuit and evaluated its behavior under controlled error configurations. The results support single-error correction under controlled simulation conditions, and the project has reached the final report integration stage.
+
+\section{Completed Work and Theoretical Research}\label{sec:theory}
+
+We developed the three-qubit bit-flip circuit and evaluated its behavior through deterministic error scenarios, superposition experiments and a physical noise probability sweep. 
+
+Our theoretical analysis connects encoding, parity measurements and syndrome extraction. A logical state $\alpha\ket{0}+\beta\ket{1}$ is encoded as $\alpha\ket{000}+\beta\ket{111}$. Two ancilla qubits measure the parities of neighboring data qubits; these parities distinguish the four possible zero- or single-error syndromes without revealing the encoded value. Under independent bit-flip noise, the code fails when two or three data qubits flip. Its theoretical logical error probability is
+
+\[P_{\mathrm L}=3p^2(1-p)+p^3=3p^2-2p^3,\]
+
+where $p$ is the probability of a physical bit flip. The expression provides a baseline against which the measured error rates can be compared.
+
+\section{Methodology and Implementation}
+
+We used Python, Qiskit 2.6.3 and Qiskit Aer 0.18.4 for circuit implementation and simulation \cite{qiskit2024,qiskitdocs,aerdocs}. Qiskit provides circuit construction and conditional operations; Aer enables controlled error injection without introducing additional hardware errors. The circuit uses three data qubits, two ancilla qubits, a two-bit syndrome register and a three-bit output register. After encoding with controlled-NOT gates, Pauli-X gates introduce bit flips. The ancilla measurements select the appropriate correction through \texttt{if\_test} before final measurement.
+
+\section{Experimental Results and Discussion}
+
+\subsection{Deterministic error scenarios}
+
+We evaluated eight error configurations for each of the logical basis states $\ket{0}$ and $\ket{1}$, using 1,000 shots per scenario. Table~\ref{tab:cases} groups the 16 cases according to the recorded status and compares their outcomes.
+
+\begin{table}[!ht]
+\centering
+\caption{Observed outcomes across the deterministic error scenarios.}
+\label{tab:cases}
+\begin{tabularx}{\textwidth}{@{}XcX@{}}
+\toprule
+\textbf{Error configuration} & \textbf{Scenarios} & \textbf{Observed outcome} \\
+\midrule
+No error & 2 & Correct logical state \\
+Single-qubit error & 6 & Successful correction \\
+Two-qubit errors & 6 & Incorrect correction \\
+Three-qubit errors & 2 & Undetected logical error \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All 16 recorded syndromes and final output states matched their theoretical expectations. However, only the zero- and single-error cases recovered the original logical value. Two errors produce the same syndrome as a single error on the remaining qubit, causing an incorrect correction. Three errors leave both parities unchanged and are not detected.
+
+\subsection{Superposition analysis}
+
+We prepared the logical $\ket{+}$ state and tested eight error configurations using 1,000 shots each. After decoding and applying a final Hadamard gate, all 8,000 measurements returned 0. This finding supports preservation of the tested superposition. However, $\ket{+}$ is invariant under a logical bit flip, so this experiment does not establish correction of multiple errors or preservation of arbitrary states in every configuration.
+
+\subsection{Noise probability analysis}
+
+We evaluated eleven physical error probabilities from 0 to 0.5 in increments of 0.05. Each value used 20,000 shots, for a total of 220,000 shots. Table~\ref{tab:noise} compares selected measured logical error rates with the theoretical expression in Section~\ref{sec:theory}.
+
+\begin{table}[!ht]
+\centering
+\caption{Simulated and theoretical logical error probabilities.}
+\label{tab:noise}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+\textbf{Physical error p} & \textbf{Simulated logical error} & \textbf{Theoretical logical error} \\
+\midrule
+0.05 & 0.00770 & 0.00725 \\
+0.10 & 0.02670 & 0.02800 \\
+0.20 & 0.10095 & 0.10400 \\
+0.30 & 0.22045 & 0.21600 \\
+0.40 & 0.35000 & 0.35200 \\
+0.50 & 0.49765 & 0.50000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $p=0.05$, the logical error probability was 0.00770, an 84.6\% reduction relative to the unprotected baseline of 0.05. The maximum absolute difference between the simulated and theoretical rates was 0.00445 at $p=0.30$. The theory predicts an advantage for $0 < p < 0.5$, with no advantage at $p=0.5$. These results support the expected behavior of the code under the specified noise model.
+
+\section{Challenges and Limitations}
+
+Qiskit displays syndrome bits in reverse order relative to the theoretical notation. The implementation maps register values to correction targets and reverses measured syndrome strings to avoid incorrect interpretation.
+
+Transpilation could remove identity gates associated with the noise model, so we ran the noise sweep without transpilation. The corrected field in \texttt{cases.csv} denotes agreement with the expected final state, not necessarily recovery of the logical value. Table~\ref{tab:cases} therefore uses the recorded status and output states.
+
+The code cannot reliably correct multiple bit flips or protect against phase-flip errors. The noise model assumes ideal gates and measurements apart from the introduced data-qubit errors, so the results cannot establish performance on physical hardware. No unresolved technical blockers have been identified in our completed simulation work.
+
+\section{Remaining Work}
+
+\subsection*{Final Report Integration}
+
+We will integrate the theoretical explanations and existing technical sections into one report, organize the figures and tables, standardize terminology and references, and perform a final consistency review.
+
+\section{Conclusion}
+
+We demonstrated single-qubit bit-flip correction using dynamic quantum operations in a simulator. Our recorded experiments support the expected behavior and limitations of the repetition code under controlled noise. The remaining activity is final report integration.
+
+\renewcommand{\refname}{8 References and Resources}
+\begin{thebibliography}{3}
+
+\bibitem{qiskit2024} A. Javadi-Abhari et al., ``Quantum computing with Qiskit,'' arXiv:2405.08810, 2024. \url{https://arxiv.org/abs/2405.08810}
+
+\bibitem{qiskitdocs} IBM Quantum, Qiskit documentation. \url{https://quantum.cloud.ibm.com/docs/en}
+
+\bibitem{aerdocs} Qiskit Aer documentation. \url{https://qiskit.github.io/qiskit-aer/}
+
+\end{thebibliography}
+
+\small\textbf{Tools and experimental data.} Python, Qiskit and Qiskit Aer. No external dataset was required; simulation data are stored in \texttt{cases.csv}, \texttt{superposition.csv} and \texttt{noise\_sweep.csv}.
+
+\end{document}
