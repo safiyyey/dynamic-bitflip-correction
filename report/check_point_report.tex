@@ -13,14 +13,14 @@
 \title{\textbf{Project Checkpoint Progress Report}\\[3pt]
 \large Dynamic-Circuit Feedback for Error Detection}
 \author{ENES ELDEŞ, SAFİYYE YARIMCI, NESLİHAN ASLAN\\
-\normalsize Quantum Computing -- Project C: Quantum Error Correction}
+\normalsize Quantum Computing --  Quantum Error Correction}
 \date{25 December 2026}
 \begin{document}
 \begin{center}
 {\Large\bfseries Project Checkpoint Progress Report}\\[4pt]
 {\large Dynamic-Circuit Feedback for Error Detection}\\[6pt]
 ENES ELDEŞ, SAFİYYE YARIMCI, NESLİHAN ASLAN\\
-Quantum Computing -- Project C: Quantum Error Correction\\
+Quantum Computing --  Quantum Error Correction\\
 25 December 2026
 \end{center}
 
@@ -44,7 +44,7 @@ where $p$ is the probability of a physical bit flip. The expression provides a b
 \section{Methodology and Implementation}
 
 We used Python, Qiskit 2.6.3 and Qiskit Aer 0.18.4 for circuit implementation and simulation \cite{qiskit2024,qiskitdocs,aerdocs}. Qiskit provides circuit construction and conditional operations; Aer enables controlled error injection without introducing additional hardware errors. The circuit uses three data qubits, two ancilla qubits, a two-bit syndrome register and a three-bit output register. After encoding with controlled-NOT gates, Pauli-X gates introduce bit flips. The ancilla measurements select the appropriate correction through \texttt{if\_test} before final measurement.
-
+\clearpage
 \section{Experimental Results and Discussion}
 
 \subsection{Deterministic error scenarios}
@@ -96,7 +96,7 @@ We evaluated eleven physical error probabilities from 0 to 0.5 in increments of 
 \end{table}
 
 At $p=0.05$, the logical error probability was 0.00770, an 84.6\% reduction relative to the unprotected baseline of 0.05. The maximum absolute difference between the simulated and theoretical rates was 0.00445 at $p=0.30$. The theory predicts an advantage for $0 < p < 0.5$, with no advantage at $p=0.5$. These results support the expected behavior of the code under the specified noise model.
-
+\clearpage
 \section{Challenges and Limitations}
 
 Qiskit displays syndrome bits in reverse order relative to the theoretical notation. The implementation maps register values to correction targets and reverses measured syndrome strings to avoid incorrect interpretation.
