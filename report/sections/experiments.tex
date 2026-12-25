@@ -1,0 +1,26 @@
+\subsection{Error cases and two-error failure analysis}
+\label{sec:experiments}
+
+All 16 combinations of initial logical state ($\ket{0}$ or $\ket{1}$) and data-qubit bit-flip errors were evaluated using \texttt{build\_bitflip\_circuit} on the Aer simulator (1000 shots per case), with full results exported to \texttt{results/cases.csv} and per-case histograms saved under \texttt{figures/hist\_*.png}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Expected syndromes and final output states for the eight error patterns across both logical inputs. Syndromes are identical for $\ket{0}$ and $\ket{1}$, while output states invert between $000$ and $111$.}
+  \label{tab:error-cases}
+  \begin{tabular}{lcccc}
+    \toprule
+    Flipped qubits & Syndrome $s_0s_1$ & Output ($\ket{0}$) & Output ($\ket{1}$) & Outcome \\
+    \midrule
+    None & 00 & 000 & 111 & Correct \\
+    $d_0$ & 10 & 000 & 111 & Corrected \\
+    $d_1$ & 11 & 000 & 111 & Corrected \\
+    $d_2$ & 01 & 000 & 111 & Corrected \\
+    $d_0+d_1$ & 01 & 111 & 000 & Wrong correction \\
+    $d_0+d_2$ & 11 & 111 & 000 & Wrong correction \\
+    $d_1+d_2$ & 10 & 111 & 000 & Wrong correction \\
+    $d_0+d_1+d_2$ & 00 & 111 & 000 & Undetected error \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Zero and single-qubit errors are deterministically recovered in every shot. For two-qubit errors, the measured parity syndrome collides with the complement single-qubit syndrome: $(d_0,d_1)$ yields $s_0s_1=01$ (matching $d_2$), $(d_0,d_2)$ yields $11$ (matching $d_1$), and $(d_1,d_2)$ yields $10$ (matching $d_0$). Applying the corresponding \texttt{if\_test} correction flips the remaining intact qubit and produces a logical error. Three-qubit errors leave both parities unchanged ($s_0s_1=00$), so no correction is triggered and the inverted logical state remains.
